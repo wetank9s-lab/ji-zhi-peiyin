@@ -1,0 +1,16 @@
+# PHP 依赖与运行时
+/vendor/
+/runtime/
+
+# 环境与真实凭据（示例文件保留）
+/.env
+/.env.*
+!/.env.example
+/config/smsbao.php
+/config/sms.php
+
+# 调试残留
+*.bak-*
+*.log
+.DS_Store
+Thumbs.db

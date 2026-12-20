@@ -1,0 +1,11 @@
+[Unit]
+Description=Peiyin Grant Periods Timer (每 30 分钟检查一次周期额度)
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=30min
+Persistent=true
+Unit=peiyin-grant-periods.service
+
+[Install]
+WantedBy=timers.target

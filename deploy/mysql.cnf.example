@@ -1,0 +1,23 @@
+# 极致配音 —— MySQL 参考配置片段（写入 /etc/my.cnf.d/ 下）
+# 目的：与业务代码假设的 sql_mode / 隔离级别 / 锁等待阈值保持一致。
+# 说明：以下值对应线上实际采用的组合（MySQL 5.7 / 8.x 均适用，可按版本微调）。
+
+[mysqld]
+character-set-server = utf8mb4
+collation-server     = utf8mb4_unicode_ci
+
+# 生产实际 sql_mode（不要开启 ONLY_FULL_GROUP_BY：部分统计查询依赖非严格分组）
+sql_mode = STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION
+
+# 额度预占/结算依赖 REPEATABLE-READ + 行锁（SELECT ... FOR UPDATE）
+transaction-isolation = REPEATABLE-READ
+
+# 与额度并发测试对齐的锁等待阈值（秒）
+innodb_lock_wait_timeout = 50
+
+# 建议值
+innodb_buffer_pool_size = 256M
+max_connections = 200
+
+bind-address = 127.0.0.1
+port = 3306

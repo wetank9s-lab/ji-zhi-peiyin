@@ -1,0 +1,10 @@
+[Unit]
+Description=Peiyin Grant Periods (正式会员按周期发放额度)
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/www/wwwroot/peiyin/backend
+ExecStart=/usr/bin/php think peiyin:grant-periods
+User=www
+Group=www

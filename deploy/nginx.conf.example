@@ -1,0 +1,153 @@
+# 极致配音 —— Nginx 站点配置示例（生产/测试通用）
+# 用法：替换 example.com 为你的域名，替换 APP_DIR 为后端部署路径，
+#       证书路径可用 certbot 申请 Let's Encrypt（certbot certonly --webroot）。
+#
+# 分工建议（本项目线上配置）：
+#   voice.example.com → 用户端 H5 页面
+#   py.example.com    → 后端 API + BuildAdmin 管理后台（/console/）
+# 两个域名可共用同一份 backend/public 作为 root。
+
+# ============ HTTP：只做 301 与 ACME 验证 ============
+server {
+    listen 80;
+    server_name voice.example.com py.example.com;
+
+    root /www/wwwroot/APP_DIR/backend/public;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /www/wwwroot/APP_DIR/backend/public;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# ============ py.example.com：API + 管理后台 ============
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name py.example.com;
+    root /www/wwwroot/APP_DIR/backend/public;
+    index index.php index.html;
+
+    ssl_certificate     /etc/letsencrypt/live/py.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/py.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    # 与后端 BgMusic::HARD_MAX_MB=10MB 及附件上传上限匹配（留有余量）
+    client_max_body_size 12m;
+
+    access_log /var/log/nginx/py.example.com.log;
+    error_log  /var/log/nginx/py.example.com.error.log;
+
+    # ---- 安全：敏感路径禁止访问 ----
+    location ~ /\.env { deny all; }
+    location ^~ /install/ { deny all; }
+    location ^~ /npm-install-test/ { deny all; }
+    location = /router.php { deny all; }
+    location ~ ^/(runtime|vendor|think|composer\.(json|lock)) { deny all; }
+    location ~ /\.(md|sql|log)$ { deny all; }
+
+    # ---- 用户端 API（/v1/* → ThinkPHP 应用 v1）----
+    location ^~ /v1/ {
+        include fastcgi.conf;
+        fastcgi_pass unix:/tmp/php-cgi-82.sock;   # 改为你的 php-fpm 监听地址
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME     /index.php;
+        fastcgi_param PATH_INFO       $uri;
+        fastcgi_param HTTP_SERVER     "1";
+        fastcgi_param HTTPS           on;
+    }
+
+    # ---- 后台 API（/admin/* /api/* → ThinkPHP 应用 admin / api）----
+    location ~ ^/(admin|api)(/|$) {
+        include fastcgi.conf;
+        fastcgi_pass unix:/tmp/php-cgi-82.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME     /index.php;
+        fastcgi_param PATH_INFO       $uri;
+        fastcgi_param HTTP_SERVER     $http_server;
+        fastcgi_param HTTPS           on;
+    }
+
+    # ---- PHP 入口 ----
+    location = /index.php {
+        include fastcgi.conf;
+        fastcgi_pass unix:/tmp/php-cgi-82.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME     /index.php;
+        fastcgi_param PATH_INFO       "";
+        fastcgi_param HTTPS           on;
+    }
+    # 其余 .php 一律 404（上传目录等不允许执行 PHP）
+    location ~ \.php$ { return 404; }
+
+    # ---- 静态资源（缺失即 404，不兜底）----
+    location ^~ /assets/  { try_files $uri =404; expires 30d; }
+    location ^~ /static/  { try_files $uri =404; expires 7d; }
+    location ^~ /storage/ { try_files $uri =404; expires 1d; }
+    location = /favicon.ico { try_files $uri =404; }
+
+    # ---- 管理后台 SPA（BuildAdmin，base=/console/）----
+    location = /console { return 301 /console/; }
+    location ^~ /console/assets/ { try_files $uri =404; expires 30d; }
+    location ^~ /console/ { try_files $uri $uri/ /console/index.html; }
+
+    # ---- 根路径：直接进后台 ----
+    location = / { return 302 /console/; }
+
+    location / { try_files $uri $uri/ =404; }
+}
+
+# ============ voice.example.com：用户端 H5 ============
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name voice.example.com;
+    root /www/wwwroot/APP_DIR/backend/public;
+    index index.html;
+
+    ssl_certificate     /etc/letsencrypt/live/voice.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/voice.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    client_max_body_size 12m;
+
+    access_log /var/log/nginx/voice.example.com.log;
+    error_log  /var/log/nginx/voice.example.com.error.log;
+
+    # ---- 安全：敏感路径禁止访问 ----
+    location ~ /\.env { deny all; }
+    location ^~ /install/ { deny all; }
+    location ~ ^/(runtime|vendor|think|composer\.(json|lock)) { deny all; }
+    location ~ /\.(md|sql|log)$ { deny all; }
+
+    # ---- 可选：同源兜底 API（H5 默认走 py.example.com 的绝对地址，本段可省略）----
+    location ^~ /v1/ {
+        include fastcgi.conf;
+        fastcgi_pass unix:/tmp/php-cgi-82.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SCRIPT_NAME     /index.php;
+        fastcgi_param PATH_INFO       $uri;
+        fastcgi_param HTTP_SERVER     "1";
+        fastcgi_param HTTPS           on;
+    }
+
+    # ---- 静态资源 ----
+    location ^~ /assets/  { try_files $uri =404; expires 30d; }
+    location ^~ /static/  { try_files $uri =404; expires 7d; }
+    location ^~ /storage/ { try_files $uri =404; expires 1d; }
+    location = /favicon.ico { try_files $uri =404; }
+
+    # ---- H5 history 路由兜底（uni-app 页面路径都在 /pages/ 下）----
+    location ^~ /pages/ {
+        try_files $uri /index.html;
+    }
+
+    # ---- 其余：存在即返回，否则 404 ----
+    location / { try_files $uri $uri/ =404; }
+}

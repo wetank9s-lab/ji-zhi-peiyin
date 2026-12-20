@@ -1,0 +1,9 @@
+[Unit]
+Description=Peiyin Cleanup (expired works, stale tasks, queue timeout)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/php think peiyin:cleanup --queued-minutes=30 --stale-minutes=15
+WorkingDirectory=/www/wwwroot/peiyin/backend
+User=www
+Group=www

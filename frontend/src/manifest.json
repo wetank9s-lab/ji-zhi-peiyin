@@ -1,0 +1,26 @@
+{
+  "name": "极致配音",
+  "appid": "",
+  "description": "文字转语音，多端配音工具",
+  "versionName": "0.2.2",
+  "versionCode": "202",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "wx6b79d2581cd08d33",
+    "setting": {
+      "urlCheck": true
+    },
+    "usingComponents": true
+  },
+  "h5": {
+    "title": "极致配音",
+    "router": {
+      "mode": "history",
+      "base": "/"
+    }
+  },
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}

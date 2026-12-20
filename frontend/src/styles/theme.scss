@@ -1,0 +1,99 @@
+/* 统一产品主题：柠檬黄、深墨文字、白色圆角卡片。 */
+/* PC App Shell 专用色阶（--shell-*）：只在 ≥960 桌面块里被消费，手机端不读取。
+   与 --box-* 并列而不是复用，是因为语义不同：box-* 描述的是「卡片/文字/品牌」，
+   这组描述的是「外壳的三层地面」——画布之外、导航列、工作区。
+   四层亮度必须单调递增且有可辨识差值，否则侧栏会与工作区糊成一片、
+   或反过来比工作区更亮而抢走白色功能卡的层级：
+     外围画布 #ECEEEA（最暗） < 导航 #F8F9F5 < 工作区 #F5F6F5 ≈ 导航
+     白色功能卡 #FFFFFF（最亮）
+   注意导航 #F8F9F5 比工作区 #F5F6F5 略亮 3 个值——这是有意的：
+   导航是「chrome（外框）」，工作区是「content（内容地面）」，
+   chrome 略亮 + 一条 1px 分隔线，比让导航更暗更像"一块面板"。
+   全部给不透明纯色：工作区顶部有黄色弥散，rgba 侧栏会被底层色染出渐变，
+   在 1440 与 2560 上同一条侧栏呈现两种黄，反而破坏一致性。 */
+@mixin box-theme{--box-primary:#ffe500;--box-hero:#fff84c;--box-soft:#fffbdc;--box-ink:#24251d;--box-text:#56584e;--box-muted:#717367;--box-surface:#ffffff;--box-bg:#f6f7f3;--box-border:#e6e7df;--box-neutral:#edeee6;--box-danger:#ac302d;--box-radius:18px;--box-gap:16px;--box-touch:48px;--shell-canvas:#ECEEEA;--shell-sidebar-bg:#F8F9F5;--shell-workspace-bg:#F5F6F5;--shell-sidebar-divider:#E7EAE4;--shell-nav-hover:#EFF1EB;--shell-promo-bg:#FFF7D6;--shell-promo-ink:#6B5A1B;--shell-promo-sub:#83764A;--fs-page-title:20px;--lh-page-title:28px;--fw-page-title:600;--fs-item:16px;--lh-item:23px;--fw-item:500;--fs-meta:13px;--lh-meta:20px;--fs-sub:12px;--lh-sub:18px;}
+page{@include box-theme;min-height:100vh;background:var(--box-bg);color:var(--box-ink);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.5}
+view,button,input,textarea,scroll-view{box-sizing:border-box}button{font:inherit;margin:0;padding:0;background:transparent;border:0;border-radius:0;color:inherit;line-height:inherit}button::after{border:0}button[disabled]{opacity:.5;color:var(--box-text)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--box-ink);outline-offset:3px}button:not([disabled]):active{opacity:.78}.screen{max-width:1080px;margin:auto;min-height:100vh}.page-body{min-height:100vh;padding:24px 16px calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:auto;background-color:var(--box-bg)}.stack{display:flex;flex-direction:column;gap:16px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.start{justify-content:flex-start}.muted{color:var(--box-text);font-size:12px}.fine{color:var(--box-muted);font-size:11px;line-height:1.7}.title{font-size:28px;font-weight:700;letter-spacing:-.8px;line-height:1.3}
+.page-title{font-size:var(--fs-page-title);line-height:var(--lh-page-title);font-weight:var(--fw-page-title);color:var(--box-ink)}.heading{font-size:18px;font-weight:600}.panel{background:var(--box-surface);border-radius:var(--box-radius);padding:16px}.primary,.secondary,.dark-button{min-height:var(--box-touch);border-radius:999px;padding:12px 20px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}/* V5.3：主按钮改回**纯品牌明黄 #FFE500**（rgb(255,229,0)）。
+   旧值 linear-gradient(135deg,#ffe74c,#ffde1b) 是「两个更亮的黄叠一层渐变」：
+   在浅灰底上实测偏白、饱和度不足，且渐变两端不一致——
+   验收要求「所有主按钮的计算背景色应为 rgb(255,229,0)」，
+   渐变会让 getComputedStyle().backgroundColor 与视觉都不等于该值，故改纯色。 */
+.primary{background:var(--box-primary);color:var(--box-ink);border:0}.secondary{background:var(--box-surface);border:1px solid var(--box-border);font-size:13px;font-weight:400}.dark-button{background:var(--box-ink);color:var(--box-surface)}.text-button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;padding:4px;color:var(--box-text)}.notice{display:flex;align-items:center;gap:8px;background:var(--box-soft);padding:12px 14px;border-radius:12px;font-size:12px;color:var(--box-text)}.field-label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.input{width:100%;min-height:50px;background:var(--box-surface);border:1px solid var(--box-border);border-radius:12px;padding:12px 14px;font-size:16px}.error-text{font-size:12px;color:var(--box-danger);line-height:1.7}.form-error{background:#fff0ed;border-radius:12px;padding:12px;color:var(--box-danger);font-size:12px}.form-error .text-button{color:var(--box-danger)}.form-error .secondary{color:var(--box-danger)}.form-error .box-icon{filter:none}.form-error text{color:var(--box-danger)}.form-error button{min-height:40px}.form-error:empty{display:none}.pill{font-size:11px;background:var(--box-neutral);padding:4px 10px;border-radius:999px;white-space:nowrap}.page-state{padding:52px 20px;display:flex;align-items:center;flex-direction:column;gap:16px;text-align:center}.state-icon{width:64px;height:64px;background:var(--box-soft);border-radius:22px;display:flex;align-items:center;justify-content:center}.state-title{font-size:18px;font-weight:600}.full{width:100%}.spacer{height:16px}.avatar{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--box-soft);flex-shrink:0}.avatar.neutral{background:var(--box-neutral)}.avatar.dark{background:var(--box-ink)}.item-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.item-title{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--box-ink);min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}.center{text-align:center}.badge-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.amount{font-size:36px;font-weight:700;letter-spacing:-1px}.description{font-size:13px;color:var(--box-text);line-height:1.8}.divide{height:1px;background:var(--box-border);margin:16px 0}.agreement{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--box-text);line-height:1.8}.agreement checkbox{transform:scale(.8);margin-top:-3px}.link{color:var(--box-ink);text-decoration:underline}.small-action{padding:8px 12px;min-height:40px}.status-ok{background:var(--box-soft)}.status-bad{color:var(--box-danger)}
+@media(min-width:768px){.page-body{padding:36px 24px calc(56px + env(safe-area-inset-bottom))}.title{font-size:36px}.panel{padding:24px}}
+@media(prefers-reduced-motion:reduce){view,text,button,image,scroll-view,textarea,input,swiper,navigator{animation:none!important;transition:none!important}}
+
+
+/* uni 默认的按压类 button-hover 会把按钮刷成灰底（底部导航看起来像一块黑/灰方块）。
+   这里统一取消底色，按压反馈只保留 :active 的轻微透明度变化；各按钮类自行保留本色。 */
+button.button-hover,
+button.button-hover[type=default],
+button.button-hover[type=primary]{background-color:transparent;color:inherit}
+button.primary.button-hover{background-color:var(--box-primary);color:var(--box-ink)}
+button.secondary.button-hover{background-color:var(--box-surface)}
+button.dark-button.button-hover{background-color:var(--box-ink);color:var(--box-surface)}
+button.nav-item.button-hover,
+button.rail-item.button-hover{background-color:transparent;color:inherit}
+
+/* #ifdef H5 */
+/* H5 的 <button> 会编译成 <uni-button>，同名规则也要盖一遍 */
+uni-button.button-hover,uni-button.button-hover[type=default],uni-button.button-hover[type=primary]{background-color:transparent;color:inherit}
+uni-button.primary.button-hover{background-color:var(--box-primary);color:var(--box-ink)}
+uni-button.secondary.button-hover{background-color:var(--box-surface)}
+uni-button.dark-button.button-hover{background-color:var(--box-ink);color:var(--box-surface)}
+uni-button.nav-item.button-hover,uni-button.rail-item.button-hover{background-color:transparent;color:inherit}
+/* #endif */
+
+/* #ifdef H5 */
+:root{@include box-theme;}
+html,body,#app,uni-app,uni-page,uni-page-wrapper{background:var(--box-bg);}
+uni-page-body,.page-body{min-height:calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));}
+@supports(height:100dvh){uni-page-body,.page-body{min-height:calc(100dvh - var(--window-top, 0px) - var(--window-bottom, 0px));}}
+/* H5 把 <button> 编译成 <uni-button>，但 uni-app 自带的 uni-button 默认样式表排在主题之后，
+   会盖掉灰底、1px ::after 边框、18px 字号与 2.55 行高等复位。用 uni-app 作用域提高优先级，
+   只影响按钮基础外观，不接管各页面的按钮类样式。 */
+uni-app uni-button{font:inherit;margin:0;padding:0;background:transparent;border:0;border-radius:0;color:inherit;line-height:inherit;text-align:inherit}
+uni-app uni-button::after{border:0;border-radius:0}
+uni-app uni-button[disabled],uni-app uni-button[disabled]:not([type]){opacity:1;background-color:var(--box-neutral);color:var(--box-muted);cursor:not-allowed}
+uni-app uni-button[disabled].text-button{background-color:transparent}
+uni-app uni-button:not([disabled]):active{opacity:.78}
+/* #endif */
+
+/* ---- 黄色弥散背景（本轮统一视觉）----
+   用法：主页面用 .diffuse-home，二级页用 .diffuse-page；
+   直接写在容器 background-image 上，不额外加层，天然不遮字、不接点击。
+
+   ★ V5.3：.diffuse-home 从「灰白/淡奶油黄」提到「明显的品牌明黄」。
+   旧值用 #ffed78 / #fff4b3 / #fffdf2 三个低饱和高明度的黄，
+   在 390px 手机上叠出来的观感接近浅灰白，品牌色几乎读不出来，
+   与验收要求「H5 顶部用更明显的明黄色柔和渐变」不符。
+   新值把色相拉回品牌明黄 $box-primary (#FFE500) 与 $box-hero (#fff84c)：
+     · 主斑 rgba(255,229,0,.62) —— 就是品牌主色本体，只是用 alpha 做柔性衰减，
+       所以「看起来是明黄」，而不是「看起来是米白」；
+     · 次斑 rgba(255,248,76,.52) —— 亮一档的柠檬黄做层次，避免整块死板；
+     · 底斑 rgba(255,251,220,.9) —— 只负责把边界过渡到 --box-bg，不再主导观感。
+   衰减终点仍全部落到 alpha 0，超出部分由 background-color(#f6f7f3) 兜底，
+   因此任何高度、任何滚动位置都不会出现色块硬边。
+   ⚠️ 编辑器工作区底色不改：只换顶部氛围，白色编辑卡与内容卡维持原有圆角/留白/极淡阴影。 */
+.diffuse-page{background-color:var(--box-bg);background-repeat:no-repeat;background-position:top center;
+ background-size:100% 240px;
+ background-image:
+  radial-gradient(120% 200px at 18% -70px, #fff4b3 0%, rgba(255,244,179,0) 68%),
+  radial-gradient(110% 190px at 84% -50px, #fffdf2 0%, rgba(255,253,242,0) 72%),
+  radial-gradient(140% 240px at 50% -130px, #fffdf2 0%, rgba(255,253,242,0) 86%)}
+.diffuse-home{background-color:var(--box-bg);background-repeat:no-repeat;background-position:top center;
+ background-size:100% 340px;
+ background-image:
+  radial-gradient(125% 260px at 20% -70px, rgba(255,229,0,.62) 0%, rgba(255,229,0,0) 68%),
+  radial-gradient(115% 245px at 84% -55px, rgba(255,248,76,.52) 0%, rgba(255,248,76,0) 72%),
+  radial-gradient(150% 320px at 50% -150px, rgba(255,251,220,.9) 0%, rgba(255,251,220,0) 88%)}
+
+.page-body{background-color:var(--box-bg);background-repeat:no-repeat;background-position:top center;background-size:100% 240px;
+ background-image:
+  radial-gradient(120% 200px at 18% -70px, #fff4b3 0%, rgba(255,244,179,0) 68%),
+  radial-gradient(110% 190px at 84% -50px, #fffdf2 0%, rgba(255,253,242,0) 72%),
+  radial-gradient(140% 240px at 50% -130px, #fffdf2 0%, rgba(255,253,242,0) 86%)}
+
+
+/* 表面：无描边、靠底色和留白分层 */
+.surface{background:var(--box-surface);border:0;border-radius:16px}

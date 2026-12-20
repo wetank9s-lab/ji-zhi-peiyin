@@ -1,0 +1,20 @@
+# 极致配音 worker（systemd 托管）
+# 按实际环境调整为 PHP 8.2 的 CLI 路径（如 /usr/bin/php 或 /usr/bin/php82）
+[Unit]
+Description=Peiyin Synthesis Worker
+After=network.target mysqld.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/php think peiyin:worker
+WorkingDirectory=/www/wwwroot/peiyin/backend
+User=www
+Group=www
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=60
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
